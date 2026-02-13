@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Для тебя ❤️</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #ffe6e6; /* Розовый фон */
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            flex-direction: column;
+            color: #d63384;
+            position: relative;
+            user-select: none; /* Чтобы текст не выделялся при кликах */
+        }
+
+        /* Контейнер для контента */
+        .container {
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.85);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(214, 51, 132, 0.2);
+            max-width: 600px;
+            width: 90%;
+            transition: transform 0.3s ease;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        h2 {
+            color: #ff4d6d;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            height: 100px;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            border: none;
+            border-radius: 50px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+
+        #yesBtn {
+            background-color: #ff4d6d;
+            color: white;
+        }
+
+        #noBtn {
+            background-color: #fff;
+            color: #ff4d6d;
+            border: 2px solid #ff4d6d;
+            position: relative;
+            transition: transform 0.2s ease-out;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 15px;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        /* --- Стили для Квеста --- */
+        #quest-heart {
+            font-size: 80px;
+            cursor: pointer;
+            transition: transform 0.1s;
+            margin: 20px 0;
+            display: inline-block;
+        }
+        
+        #quest-heart:active {
+            transform: scale(0.9);
+        }
+
+        #progress-bar-container {
+            width: 80%;
+            height: 20px;
+            background-color: #ffd1dc;
+            border-radius: 10px;
+            margin: 0 auto;
+            overflow: hidden;
+        }
+
+        #progress-bar {
+            height: 100%;
+            width: 0%;
+            background-color: #ff4d6d;
+            transition: width 0.2s ease;
+        }
+
+        /* --- Анимация фоновых сердечек --- */
+        .heart-bg {
+            position: absolute;
+            bottom: -50px;
+            font-size: 24px;
+            color: rgba(255, 77, 109, 0.6);
+            animation: floatUp 6s linear infinite;
+            z-index: 1; 
+            pointer-events: none; /* Чтобы не мешали кликать */
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 0; }
+            10% { opacity: 0.8; }
+            100% { transform: translateY(-110vh) scale(1.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Сцена 1: Вопрос -->
+    <div id="game-container" class="container">
+        <h1 id="main-text">Марусик, ты будешь моей валентинкой? 💖</h1>
+        
+        <div class="btn-group">
+            <!-- Теперь кнопка ДА ведет на startQuest() -->
+            <button id="yesBtn" onclick="startQuest()">ДА</button>
+            <button id="noBtn" onmouseover="tryToRun()" onclick="handleNoClick()">НЕТ</button>
+        </div>
+    </div>
+
+    <!-- Сцена 2: Квест (Кликер) -->
+    <div id="quest-container" class="container hidden">
+        <h1>Подожди-ка!</h1>
+        <p style="font-size: 1.1rem;">Нужно наполнить наше сердце любовью на 100%!</p>
+        <p style="color: #888; font-size: 0.9rem;">(Тыкай на сердце быстро-быстро!)</p>
+        
+        <div id="quest-heart" onclick="clickQuest()">❤️</div>
+        
+        <div id="progress-bar-container">
+            <div id="progress-bar"></div>
+        </div>
+        <p id="score-text">0 / 10</p>
+    </div>
+
+    <!-- Сцена 3: Финал -->
+    <div id="final-page" class="container hidden">
+        <h1 style="font-size: 3.5rem;">Урааа! </h1> 
+        <h2>А я так и знал!</h2>
+        <h1 style="font-size: 4rem;"> ❤️ ❤️ ❤️   </h1>
+
+        <p style="font-size: 1.2rem;">Люблю тебя, Машунь, очень преочень сильно сильно!</p>
+        <img src="https://media.giphy.com/media/MDJ9IbxxvDUQM/giphy.gif" alt="Cute Cat">
+    </div>
+
+    <script>
+        // --- ФОНОВЫЕ СЕРДЕЧКИ ---
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart-bg');
+            heart.innerHTML = ['❤️', '💖', '💕', '💗', '💓'][Math.floor(Math.random() * 5)];
+            heart.style.left = Math.random() * 100 + 'vw';
+            const duration = Math.random() * 3 + 3;
+            heart.style.animationDuration = duration + 's';
+            heart.style.fontSize = (Math.random() * 20 + 20) + 'px';
+            document.body.appendChild(heart);
+            setTimeout(() => { heart.remove(); }, duration * 1000);
+        }
+        setInterval(createHeart, 300);
+
+        // --- ЛОГИКА ИГРЫ ---
+        let stage = 1; 
+        
+        // Элементы
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const mainText = document.getElementById('main-text');
+        
+        const gameContainer = document.getElementById('game-container');
+        const questContainer = document.getElementById('quest-container');
+        const finalPage = document.getElementById('final-page');
+        
+        const questHeart = document.getElementById('quest-heart');
+        const progressBar = document.getElementById('progress-bar');
+        const scoreText = document.getElementById('score-text');
+
+        // Переменные для квеста
+        let clicks = 0;
+        const targetClicks = 10;
+        let moveTimer = null;
+        const reactionSpeed = 400; 
+
+        // 1. ЛОГИКА КНОПКИ "НЕТ" (Убегание и рост кнопки Да)
+        function tryToRun() {
+            if (stage !== 1) return;
+            if (moveTimer) clearTimeout(moveTimer);
+
+            moveTimer = setTimeout(() => {
+                if (stage !== 1) return;
+                const w = window.innerWidth;
+                const h = window.innerHeight;
+                const x = Math.random() * (w - 300) - (w / 2 - 150);
+                const y = Math.random() * (h - 300) - (h / 2 - 150);
+                noBtn.style.position = 'fixed';
+                noBtn.style.left = '50%';
+                noBtn.style.top = '50%';
+                noBtn.style.transform = `translate(${x}px, ${y}px)`;
+            }, reactionSpeed);
+        }
+
+        function handleNoClick() {
+            if (moveTimer) clearTimeout(moveTimer);
+            if (stage === 1) {
+                stage = 2;
+                mainText.innerHTML = "Хехе, думаешь я сдамся?<br>Ну попробуй еще раз! 😏";
+                noBtn.style.position = 'static';
+                noBtn.style.transform = 'translate(0, 0)';
+                noBtn.onmouseover = null;
+            } else if (stage === 2) {
+                let currentSize = parseFloat(window.getComputedStyle(yesBtn).fontSize);
+                let pX = parseFloat(window.getComputedStyle(yesBtn).paddingLeft);
+                let pY = parseFloat(window.getComputedStyle(yesBtn).paddingTop);
+                
+                yesBtn.style.fontSize = (currentSize * 1.5) + 'px';
+                yesBtn.style.padding = `${pY * 1.4}px ${pX * 1.4}px`;
+                
+                let currentNoSize = parseFloat(window.getComputedStyle(noBtn).fontSize);
+                if (currentNoSize > 10) noBtn.style.fontSize = (currentNoSize * 0.85) + 'px';
+
+                const phrases = ["Может всё-таки ДА?", "Ну нажми уже розовую!", "Я не отстану!", "Жми ДА!"];
+                mainText.innerText = phrases[Math.floor(Math.random() * phrases.length)];
+            }
+        }
+
+        // 2. ЛОГИКА КВЕСТА (Нажатие на ДА)
+        function startQuest() {
+            // Скрываем первую страницу, показываем квест
+            gameContainer.classList.add('hidden');
+            questContainer.classList.remove('hidden');
+        }
+
+        function clickQuest() {
+            clicks++;
+            
+            // Увеличиваем прогресс бар
+            const percentage = (clicks / targetClicks) * 100;
+            progressBar.style.width = percentage + '%';
+            scoreText.innerText = `${clicks} / ${targetClicks}`;
+
+            // Увеличиваем сердечко визуально
+            let scale = 1 + (clicks * 0.1); // Растет на 10% с каждым кликом
+            questHeart.style.transform = `scale(${scale})`;
+
+            // Если достигли цели
+            if (clicks >= targetClicks) {
+                setTimeout(finishGame, 200); // Небольшая задержка перед финалом
+            }
+        }
+
+        // 3. ФИНАЛ
+        function finishGame() {
+            questContainer.classList.add('hidden');
+            finalPage.classList.remove('hidden');
+            
+            // Салют из сердечек (ускоряем их создание)
+            setInterval(createHeart, 100);
+        }
+    </script>
+</body>
+</html>
